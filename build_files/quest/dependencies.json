@@ -250,8 +250,8 @@
       "sha256": "9b32dbf05e14b1603b6a4206021dfc9c156382d73e3c3e1a27439e39eef3d116"
     },
     "nano": {
-      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/nano-9.3-r0.apk",
-      "sha256": "ce4c7b3e014780850b9920fd91a65e6bebf063a644ef3a9369e8a676c4d8726c"
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/nano-9.4-r0.apk",
+      "sha256": "36c6d2925a6b795250e9165a11dfe0d37aaadd51ba67fdd22a52924c3c9440fa"
     }
   },
   "renpy": {
