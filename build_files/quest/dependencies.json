@@ -24,7 +24,8 @@
   "android": {
     "talloc": {
       "url": "https://packages.termux.dev/apt/termux-main/pool/main/libt/libtalloc/libtalloc_2.5.0_aarch64.deb",
-      "sha256": "556591f43bb773ad8777e1a29522640866a55f95dab71914418b94a8c58ad5a7"
+      "sha256": "556591f43bb773ad8777e1a29522640866a55f95dab71914418b94a8c58ad5a7",
+      "mirrors": ["https://repository.su/termux/termux-main/pool/main/libt/libtalloc/libtalloc_2.5.0_aarch64.deb", "https://mirrors.sau.edu.cn/termux/apt/termux-main/pool/main/libt/libtalloc/libtalloc_2.5.0_aarch64.deb"]
     },
     "shmem": {
       "url": "https://packages.termux.dev/apt/termux-main/pool/main/liba/libandroid-shmem/libandroid-shmem_0.7_aarch64.deb",
