@@ -234,12 +234,12 @@
   },
   "desktop_cli": {
     "libcurl": {
-      "url": "https://dl-cdn.alpinelinux.org/alpine/edge/main/aarch64/libcurl-8.23.0-r0.apk",
-      "sha256": "270a44c2b69463e910f13225c289d478242b86a92d0d570d0839a74549e82cd5"
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libcurl-8.23.0-r0.apk",
+      "sha256": "64ae89f6e5d318ed5209778232191806ce49644ce9e09540b7d7830a5330d127"
     },
     "curl": {
-      "url": "https://dl-cdn.alpinelinux.org/alpine/edge/main/aarch64/curl-8.23.0-r0.apk",
-      "sha256": "31834a23bc6ca602b55a3be3070e228a13ab66a99c45d61bd8a22697b9f19503"
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/curl-8.23.0-r0.apk",
+      "sha256": "3748c544ab475033cb028e415858b8a671ca7d43756e0149732c860588882ced"
     },
     "git": {
       "url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/git-2.54.1-r0.apk",
