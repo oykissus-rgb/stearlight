@@ -73,6 +73,20 @@ public:
 static volatile sig_atomic_t stopping = 0;
 static void stop(int) { stopping = 1; }
 
+// The launcher writes "Starting SteamVR and Steam" before exec'ing this
+// monitor. Report the outcome so the status file reflects SteamVR's real
+// state: "running" only after dashboard.ready, never after a failure.
+static void writeSessionStatus(bool enabled, const char* text) {
+    if (!enabled) return;
+    const char* path = "/run/stearlight/quest/linux-status";
+    const std::string temporary = std::string(path) + ".next";
+    if (FILE* file = std::fopen(temporary.c_str(), "w")) {
+        std::fputs(text, file);
+        if (std::fclose(file) == 0 && rename(temporary.c_str(), path) == 0) return;
+    }
+    unlink(temporary.c_str());
+}
+
 static bool sendSteamCommand(const std::string& request) {
     // A nonblocking write-only open fails until Steam is listening.
     int pipe = open("/home/stearlight/.steam/steam.pipe", O_WRONLY|O_NONBLOCK|O_CLOEXEC|O_NOFOLLOW);
@@ -257,7 +271,10 @@ int main(int argc, char** argv) {
     LocalVRAudio audio(session.enabled);
     QuestServices services(session.enabled);
     QuestShareStatus share;
-    if (!session.startVR()) return 1;
+    if (!session.startVR()) {
+        writeSessionStatus(session.enabled, "SteamVR failed to start; see tmp/quest-runtime-monitor.log");
+        return 1;
+    }
     vr::EVRInitError error = vr::VRInitError_Unknown;
     vr::IVRSystem* system = nullptr;
     for (unsigned attempt = 0; attempt < (session.enabled ? 120u : 1u) && !stopping; ++attempt) {
@@ -268,11 +285,16 @@ int main(int argc, char** argv) {
     if (error != vr::VRInitError_None) {
         std::fprintf(stderr, "Quest runtime monitor: %s\n",
                      vr::VR_GetVRInitErrorAsEnglishDescription(error));
+        writeSessionStatus(session.enabled, "SteamVR failed to start; see tmp/quest-runtime-monitor.log");
         return 1;
     }
     std::puts("QUEST_RUNTIME_MONITOR_CONNECTED");
     std::fflush(stdout);
-    if (!session.startClient()) { vr::VR_Shutdown(); return 1; }
+    if (!session.startClient()) {
+        vr::VR_Shutdown();
+        writeSessionStatus(session.enabled, "Steam failed to start; see tmp/quest-runtime-monitor.log");
+        return 1;
+    }
     bool passthroughRequested = false;
     bool passthroughApplied = false;
     const char* passthrough = "/run/stearlight/quest/passthrough.enabled";
@@ -486,6 +508,7 @@ int main(int argc, char** argv) {
                 if (FILE* marker = std::fopen(ready, "w")) {
                     std::fclose(marker);
                     dashboardReady = true;
+                    writeSessionStatus(session.enabled, "SteamVR running");
                     // Confirm only after the compositor and both Steam
                     // panels have textures, so failed updates can recover.
                     const char* activated = "/home/stearlight/.cache/stearlight/os-update/activated.json";
@@ -531,8 +554,11 @@ int main(int argc, char** argv) {
     unlink(bootstrapperReady);
     unlink(ready);
     if (restartRuntime) {
+        writeSessionStatus(session.enabled, "Restarting SteamVR");
         session.finishClientForRestart();
         return 75;
     }
+    writeSessionStatus(session.enabled, failed ? "SteamVR stopped after an error; see tmp/quest-runtime-monitor.log"
+                                               : "SteamVR stopped");
     return failed ? 1 : 0;
 }
