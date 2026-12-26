@@ -4,8 +4,13 @@ set -eu
 binary=${STEARLIGHT_STEAM_ROOT:-/opt/steam}/steamrtarm64/libcef.so
 current=$(sha256sum "$binary" | cut -d ' ' -f 1)
 case "$current" in
-    923dffdb20868c4253f276257856c9e84a3ca8095d839505a77f9e9d320022b7) exit 0 ;;
-    891d85f97231fcafa5763b7140039c5d3cbbb99f2a42ede08de5991abcbc3cdb) ;;
+    923dffdb20868c4253f276257856c9e84a3ca8095d839505a77f9e9d320022b7|\
+    b8928f39f6b6734ced6be53ee7273fb8ce235c700d20dffa7332439ced7395a0) exit 0 ;;
+    891d85f97231fcafa5763b7140039c5d3cbbb99f2a42ede08de5991abcbc3cdb)
+        base=126008568 patched=923dffdb20868c4253f276257856c9e84a3ca8095d839505a77f9e9d320022b7 ;;
+    # Same function and instructions, 0xff8 bytes later (Steam client 2026-12-20).
+    0e6d8aea411a241ba049d559fc95dee576adfdca8a761c92d0c7000deb64fcd0)
+        base=126012656 patched=b8928f39f6b6734ced6be53ee7273fb8ce235c700d20dffa7332439ced7395a0 ;;
     *) echo 'Quest udev guard does not match this CEF build; leaving it unchanged.' >&2; exit 1 ;;
 esac
 
@@ -19,13 +24,12 @@ temporary="$binary.quest-udev"
 trap 'rm -f "$temporary"' EXIT
 cp -p "$binary" "$temporary"
 printf %s QOUFTw== | base64 -d |
-    dd of="$temporary" bs=1 seek=126008568 conv=notrunc 2>/dev/null
+    dd of="$temporary" bs=1 seek="$base" conv=notrunc 2>/dev/null
 printf %s wAwAtA== | base64 -d |
-    dd of="$temporary" bs=1 seek=126008584 conv=notrunc 2>/dev/null
+    dd of="$temporary" bs=1 seek=$((base + 16)) conv=notrunc 2>/dev/null
 printf %s HyAD1Q== | base64 -d |
-    dd of="$temporary" bs=1 seek=126008996 conv=notrunc 2>/dev/null
-if [ "$(sha256sum "$temporary" | cut -d ' ' -f 1)" != \
-     923dffdb20868c4253f276257856c9e84a3ca8095d839505a77f9e9d320022b7 ]; then
+    dd of="$temporary" bs=1 seek=$((base + 428)) conv=notrunc 2>/dev/null
+if [ "$(sha256sum "$temporary" | cut -d ' ' -f 1)" != "$patched" ]; then
     echo 'Quest CEF udev guard failed validation.' >&2
     exit 1
 fi
